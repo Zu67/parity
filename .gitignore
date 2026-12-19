@@ -1,0 +1,25 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+.env
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.DS_Store
+
+# Local demo / warehouse artifacts
+*.duckdb
+*.duckdb.wal
+/parity-demo/
+/parity-report.md
+/parity-report.json
+/parity-report.html
+/parity.yaml

@@ -1,0 +1,48 @@
+# Example mapping for a Snowflake → Databricks dbt migration.
+# Generate a starter from your project with:
+#   parity init --manifest target/manifest.json --source-adapter snowflake --target-adapter databricks
+version: 1
+
+source:
+  adapter: snowflake
+  account: ${SNOWFLAKE_ACCOUNT}
+  user: ${SNOWFLAKE_USER}
+  warehouse: ${SNOWFLAKE_WAREHOUSE}
+  database: ANALYTICS
+  schema: MARTS
+  role: TRANSFORMER
+
+target:
+  adapter: databricks
+  server_hostname: ${DATABRICKS_SERVER_HOSTNAME}
+  http_path: ${DATABRICKS_HTTP_PATH}
+  access_token: ${DATABRICKS_TOKEN}
+  catalog: main
+  schema: marts
+
+defaults:
+  sample_size: 100
+  max_full_scan_rows: 10000
+  row_count_tolerance: 0
+  exclude_columns: [_loaded_at, _dbt_updated_at]
+  tolerances:
+    numeric_abs: 0.0
+    numeric_rel: 0.0
+    float_epsilon: 1.0e-9
+    timestamp_precision: microseconds
+    timestamp_timezone: normalize
+    null_empty_string: true
+
+models:
+  - name: dim_customers
+    source: ANALYTICS.MARTS.DIM_CUSTOMERS
+    target: main.marts.dim_customers
+    primary_key: [customer_id]
+  - name: fct_orders
+    source: ANALYTICS.MARTS.FCT_ORDERS
+    target: main.marts.fct_orders
+    primary_key: [order_id]
+    partition_by: [order_date]
+    tolerances:
+      numeric_abs: 0.01
+      float_epsilon: 1.0e-6

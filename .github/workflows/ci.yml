@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install package
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Ruff
+        run: |
+          ruff check src tests
+          ruff format --check src tests
+
+      - name: Tests
+        run: pytest
+
+      - name: CLI demo smoke
+        run: |
+          set +e
+          parity demo --output-dir /tmp/parity-demo
+          code=$?
+          set -e
+          test "$code" -eq 1
+          test -f /tmp/parity-demo/parity-report.md
+          test -f /tmp/parity-demo/parity-report.json
+          grep -q "fct_sessions" /tmp/parity-demo/parity-report.md
+          grep -q "SFDB005" /tmp/parity-demo/parity-report.md
+          parity --version
+
+      - name: Package build
+        run: |
+          python -m pip install build
+          python -m build
+          python -c "from pathlib import Path; dist=list(Path('dist').iterdir()); assert any(p.suffix=='.whl' for p in dist); assert any(p.name.endswith('.tar.gz') for p in dist)"

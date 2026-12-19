@@ -1,0 +1,81 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "parity"
+version = "0.1.0"
+description = "Model-scale dbt migration reconciliation engine. Prove source and target warehouses match, and explain every mismatch."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+authors = [{ name = "Zubair Tahir" }]
+keywords = [
+  "dbt",
+  "snowflake",
+  "databricks",
+  "duckdb",
+  "reconciliation",
+  "data-quality",
+  "migration",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Information Technology",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Database",
+  "Topic :: Software Development :: Quality Assurance",
+  "Typing :: Typed",
+]
+dependencies = [
+  "duckdb>=1.1",
+  "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+snowflake = ["snowflake-connector-python>=3.12"]
+databricks = ["databricks-sql-connector>=3.0"]
+all = ["parity[snowflake,databricks]"]
+dev = [
+  "pytest>=8.0",
+  "ruff>=0.8",
+]
+
+[project.urls]
+Homepage = "https://github.com/Zu67/parity"
+Documentation = "https://github.com/Zu67/parity#readme"
+Repository = "https://github.com/Zu67/parity"
+Issues = "https://github.com/Zu67/parity/issues"
+
+[project.scripts]
+parity = "parity.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/parity"]
+
+[tool.hatch.build.targets.wheel.sources]
+src = ""
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+ignore = ["E501", "SIM102", "SIM108", "RUF001", "RUF005"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["parity"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-q", "--strict-markers"]
+pythonpath = ["src"]
